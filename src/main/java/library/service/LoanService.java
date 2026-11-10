@@ -6,6 +6,7 @@ import library.model.Borrowable;
 import library.model.Item;
 import library.model.Loan;
 import library.model.Member;
+import library.model.MemberType;
 import library.repository.ItemRepository;
 import library.repository.Repository;
 
@@ -42,6 +43,11 @@ public class LoanService {
         if (member == null) {
             throw new LibraryException("Unknown member " + memberId);
         }
+        int activeLoans = countActiveLoans(memberId);
+        int limit = maxLoansFor(member.getType());
+        if (activeLoans >= limit) {
+            throw new LibraryException(member.getName() + " already has " + activeLoans + " item(s) on loan");
+        }
         borrowable.markBorrowed();
         Loan loan = new Loan(item, member, today, DEFAULT_LOAN_DAYS);
         loans.add(loan);
@@ -73,6 +79,27 @@ public class LoanService {
             }
         }
         return active;
+    }
+
+    private int maxLoansFor(MemberType type) {
+        switch (type) {
+            case LECTURER:
+                return 10;
+            case STUDENT:
+                return 3;
+            default:
+                return 1;
+        }
+    }
+
+    private int countActiveLoans(String memberId) {
+        int count = 0;
+        for (Loan loan : loans) {
+            if (loan.isActive() && loan.getMember().getId().equals(memberId)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private Loan findActiveLoan(String itemId) {

@@ -3,11 +3,11 @@ package library.model;
 /**
  * Magazines are reference only: they can be read in the library but never borrowed.
  */
-public class Magazine extends Item {
+public class Magazine extends PrintedItem {
     private final int issueNumber;
 
-    public Magazine(String id, String title, int year, int issueNumber) {
-        super(id, title, year);
+    public Magazine(String id, String title, int year, int pages, int issueNumber) {
+        super(id, title, year, pages);
         this.issueNumber = issueNumber;
     }
 

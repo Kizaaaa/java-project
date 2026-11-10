@@ -3,10 +3,12 @@ package library.model;
 public class Member {
     private final String id;
     private final String name;
+    private final MemberType type;
 
-    public Member(String id, String name) {
+    public Member(String id, String name, MemberType type) {
         this.id = id;
         this.name = name;
+        this.type = type;
     }
 
     public String getId() {
@@ -15,5 +17,9 @@ public class Member {
 
     public String getName() {
         return name;
+    }
+
+    public MemberType getType() {
+        return type;
     }
 }

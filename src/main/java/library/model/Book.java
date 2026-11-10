@@ -1,12 +1,12 @@
 package library.model;
 
-public class Book extends Item implements Borrowable {
+public class Book extends PrintedItem implements Borrowable {
     private final String author;
     private final String isbn;
     private boolean available = true;
 
-    public Book(String id, String title, int year, String author, String isbn) {
-        super(id, title, year);
+    public Book(String id, String title, int year, int pages, String author, String isbn) {
+        super(id, title, year, pages);
         this.author = author;
         this.isbn = isbn;
     }
@@ -21,7 +21,7 @@ public class Book extends Item implements Borrowable {
 
     @Override
     public String describe() {
-        return getTitle() + " by " + author + " (" + getYear() + ")";
+        return getTitle() + " by " + author + " (" + getYear() + ", " + getPages() + " pages)";
     }
 
     @Override
