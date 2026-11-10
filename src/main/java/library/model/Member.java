@@ -1,6 +1,6 @@
 package library.model;
 
-public class Member {
+public class Member implements Identifiable {
     private final String id;
     private final String name;
     private final MemberType type;
@@ -11,6 +11,7 @@ public class Member {
         this.type = type;
     }
 
+    @Override
     public String getId() {
         return id;
     }

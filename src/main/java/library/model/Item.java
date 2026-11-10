@@ -3,7 +3,7 @@ package library.model;
 /**
  * Base class for every item in the library catalog.
  */
-public abstract class Item implements Comparable<Item> {
+public abstract class Item implements Comparable<Item>, Identifiable {
     private final String id;
     private final String title;
     private final int year;
@@ -14,6 +14,7 @@ public abstract class Item implements Comparable<Item> {
         this.year = year;
     }
 
+    @Override
     public String getId() {
         return id;
     }

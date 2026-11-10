@@ -5,8 +5,11 @@ import library.exception.LibraryException;
 import library.model.Item;
 import library.model.Member;
 import library.model.MemberType;
+import library.report.ReportGenerator;
 import library.repository.ItemRepository;
 import library.repository.MemberRepository;
+import library.reservation.ConsoleNotifier;
+import library.reservation.ReservationService;
 import library.service.CatalogService;
 import library.service.LoanService;
 import library.service.StandardFineCalculator;
@@ -19,18 +22,22 @@ public class LibraryApp {
         ItemRepository itemRepository = new ItemRepository();
         MemberRepository memberRepository = new MemberRepository();
         CatalogService catalog = new CatalogService(itemRepository);
-        LoanService loans = new LoanService(itemRepository, memberRepository, new StandardFineCalculator());
+        ReservationService reservations = new ReservationService(new ConsoleNotifier());
+        LoanService loans = new LoanService(itemRepository, memberRepository, new StandardFineCalculator(),
+                reservations);
+        ReportGenerator reports = new ReportGenerator();
 
         seedCatalog(catalog);
         registerMembers(memberRepository);
 
-        catalog.printCatalog();
+        System.out.print(reports.catalogReport(catalog.listAll()));
         List<Item> found = catalog.searchByTitle("java");
         System.out.println("Search 'java': " + found.size() + " result(s)");
         List<Item> recent = catalog.searchByTitle("java", 2010);
         System.out.println("Search 'java' since 2010: " + recent.size() + " result(s)");
 
         simulateLoans(loans);
+        System.out.print(reports.loanReport(loans.getActiveLoans(), 30));
         System.out.println("Available to borrow: " + catalog.countAvailable());
     }
 
@@ -39,7 +46,6 @@ public class LibraryApp {
         catalog.addBook("B002", "Clean Code", 2008, 464, "Robert C. Martin", "9780132350884");
         catalog.addBook("B003", "Java Concurrency in Practice", 2006, 432, "Brian Goetz", "9780321349606");
         catalog.addMagazine("J001", "Communications of the ACM", 2024, 100, 67);
-        catalog.addDvd("D001", "The Social Network", 2010, 120);
         try {
             catalog.addBook("B999", "Broken Record", 2020, 10, "Nobody", "1234567890123");
         } catch (IllegalArgumentException e) {
@@ -57,11 +63,10 @@ public class LibraryApp {
         try {
             loans.borrowItem("B001", "M001", 1);
             loans.borrowItem("B002", "M002", 3);
-            loans.borrowItem("D001", "M003", 3);
-            loans.returnItem("B002", 10);
-            loans.returnItem("D001", 26);
-            loans.borrowItem("B003", "M002", 12);
-            loans.borrowItem("D001", "M002", 13);
+            loans.reserveItem("B002", "M003", 4);
+            loans.returnItem("B002", 25);
+            loans.borrowItem("B002", "M003", 26);
+            loans.borrowItem("B001", "M002", 27);
         } catch (ItemNotAvailableException e) {
             System.out.println("Not available: " + e.getMessage());
         } catch (LibraryException e) {

@@ -9,6 +9,7 @@ import library.model.Member;
 import library.model.MemberType;
 import library.repository.ItemRepository;
 import library.repository.Repository;
+import library.reservation.ReservationService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,12 +20,15 @@ public class LoanService {
     private final ItemRepository items;
     private final Repository<Member> members;
     private final FineCalculator fineCalculator;
+    private final ReservationService reservations;
     private final List<Loan> loans = new ArrayList<>();
 
-    public LoanService(ItemRepository items, Repository<Member> members, FineCalculator fineCalculator) {
+    public LoanService(ItemRepository items, Repository<Member> members, FineCalculator fineCalculator,
+                       ReservationService reservations) {
         this.items = items;
         this.members = members;
         this.fineCalculator = fineCalculator;
+        this.reservations = reservations;
     }
 
     public Loan borrowItem(String itemId, String memberId, int today) throws LibraryException {
@@ -67,7 +71,23 @@ public class LoanService {
         if (fine > 0) {
             System.out.println(loan.getMember().getName() + " pays a fine of " + fine);
         }
+        if (reservations.hasReservation(itemId)) {
+            reservations.onItemReturned(itemId, today);
+        }
         return fine;
+    }
+
+    /** Queues a member for an item that is currently on loan. */
+    public void reserveItem(String itemId, String memberId, int today) throws LibraryException {
+        Member member = members.findById(memberId);
+        if (member == null) {
+            throw new LibraryException("Unknown member " + memberId);
+        }
+        Loan loan = findActiveLoan(itemId);
+        if (loan == null) {
+            throw new LibraryException("Item " + itemId + " is on the shelf, no need to reserve it");
+        }
+        reservations.reserve(itemId, member, today);
     }
 
     public List<Loan> getActiveLoans() {
