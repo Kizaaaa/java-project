@@ -1,7 +1,10 @@
 package library.service;
 
 import library.model.Book;
+import library.model.Borrowable;
+import library.model.Dvd;
 import library.model.Item;
+import library.model.Magazine;
 import library.repository.ItemRepository;
 
 import java.util.ArrayList;
@@ -20,6 +23,18 @@ public class CatalogService {
         return book;
     }
 
+    public Magazine addMagazine(String id, String title, int year, int issueNumber) {
+        Magazine magazine = new Magazine(id, title, year, issueNumber);
+        repository.save(magazine);
+        return magazine;
+    }
+
+    public Dvd addDvd(String id, String title, int year, int durationMinutes) {
+        Dvd dvd = new Dvd(id, title, year, durationMinutes);
+        repository.save(dvd);
+        return dvd;
+    }
+
     public List<Item> searchByTitle(String keyword) {
         List<Item> result = new ArrayList<>();
         List<Item> all = repository.findAll();
@@ -30,6 +45,18 @@ public class CatalogService {
             }
         }
         return result;
+    }
+
+    public int countAvailable() {
+        int count = 0;
+        List<Item> all = repository.findAll();
+        for (int i = 0; i < all.size(); i++) {
+            Item item = all.get(i);
+            if (item instanceof Borrowable && ((Borrowable) item).isAvailable()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public void printCatalog() {

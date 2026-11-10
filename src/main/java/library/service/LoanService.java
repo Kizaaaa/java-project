@@ -17,11 +17,13 @@ public class LoanService {
 
     private final ItemRepository items;
     private final Repository<Member> members;
+    private final FineCalculator fineCalculator;
     private final List<Loan> loans = new ArrayList<>();
 
-    public LoanService(ItemRepository items, Repository<Member> members) {
+    public LoanService(ItemRepository items, Repository<Member> members, FineCalculator fineCalculator) {
         this.items = items;
         this.members = members;
+        this.fineCalculator = fineCalculator;
     }
 
     public Loan borrowItem(String itemId, String memberId, int today) throws LibraryException {
@@ -46,15 +48,20 @@ public class LoanService {
         return loan;
     }
 
-    public Loan returnItem(String itemId, int today) throws LibraryException {
+    /** Closes the loan of an item and returns the fine owed, zero when it came back on time. */
+    public long returnItem(String itemId, int today) throws LibraryException {
         Loan loan = findActiveLoan(itemId);
         if (loan == null) {
             throw new LibraryException("Item " + itemId + " is not on loan");
         }
+        long fine = fineCalculator.calculateFine(loan, today);
         loan.close(today);
         Borrowable borrowable = (Borrowable) loan.getItem();
         borrowable.markReturned();
-        return loan;
+        if (fine > 0) {
+            System.out.println(loan.getMember().getName() + " pays a fine of " + fine);
+        }
+        return fine;
     }
 
     public List<Loan> getActiveLoans() {
