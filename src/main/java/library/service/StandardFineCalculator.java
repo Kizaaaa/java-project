@@ -1,6 +1,7 @@
 package library.service;
 
 import library.model.Loan;
+import library.model.MemberType;
 
 public class StandardFineCalculator implements FineCalculator {
     private static final long DAILY_FINE = 1000;
@@ -20,6 +21,9 @@ public class StandardFineCalculator implements FineCalculator {
             } else {
                 fine += DAILY_FINE;
             }
+        }
+        if (loan.getMember().getType() == MemberType.LECTURER) {
+            fine = fine / 2;
         }
         if (fine > MAX_FINE) {
             fine = MAX_FINE;
