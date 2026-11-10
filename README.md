@@ -16,3 +16,4 @@ java -cp out library.app.LibraryApp
 | Versi | Perubahan utama |
 |---|---|
 | v1 | Katalog awal: `Item` (abstrak), `Book`, `Member`, `Repository<T>`, `ItemRepository`, `MemberRepository`, `CatalogService`, `LibraryApp` |
+| v2 | Peminjaman: antarmuka `Borrowable` (diimplementasikan `Book`), `Loan`, `LoanService`, package baru `library.exception` (`LibraryException extends Exception`, `ItemNotAvailableException`) |

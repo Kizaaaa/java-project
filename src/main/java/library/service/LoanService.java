@@ -1,0 +1,79 @@
+package library.service;
+
+import library.exception.ItemNotAvailableException;
+import library.exception.LibraryException;
+import library.model.Borrowable;
+import library.model.Item;
+import library.model.Loan;
+import library.model.Member;
+import library.repository.ItemRepository;
+import library.repository.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class LoanService {
+    private static final int DEFAULT_LOAN_DAYS = 14;
+
+    private final ItemRepository items;
+    private final Repository<Member> members;
+    private final List<Loan> loans = new ArrayList<>();
+
+    public LoanService(ItemRepository items, Repository<Member> members) {
+        this.items = items;
+        this.members = members;
+    }
+
+    public Loan borrowItem(String itemId, String memberId, int today) throws LibraryException {
+        Item item = items.findById(itemId);
+        if (item == null) {
+            throw new LibraryException("Unknown item " + itemId);
+        }
+        if (!(item instanceof Borrowable)) {
+            throw new LibraryException(item.getTitle() + " cannot be borrowed");
+        }
+        Borrowable borrowable = (Borrowable) item;
+        if (!borrowable.isAvailable()) {
+            throw new ItemNotAvailableException(itemId);
+        }
+        Member member = members.findById(memberId);
+        if (member == null) {
+            throw new LibraryException("Unknown member " + memberId);
+        }
+        borrowable.markBorrowed();
+        Loan loan = new Loan(item, member, today, DEFAULT_LOAN_DAYS);
+        loans.add(loan);
+        return loan;
+    }
+
+    public Loan returnItem(String itemId, int today) throws LibraryException {
+        Loan loan = findActiveLoan(itemId);
+        if (loan == null) {
+            throw new LibraryException("Item " + itemId + " is not on loan");
+        }
+        loan.close(today);
+        Borrowable borrowable = (Borrowable) loan.getItem();
+        borrowable.markReturned();
+        return loan;
+    }
+
+    public List<Loan> getActiveLoans() {
+        List<Loan> active = new ArrayList<>();
+        for (int i = 0; i < loans.size(); i++) {
+            Loan loan = loans.get(i);
+            if (loan.isActive()) {
+                active.add(loan);
+            }
+        }
+        return active;
+    }
+
+    private Loan findActiveLoan(String itemId) {
+        for (Loan loan : loans) {
+            if (loan.isActive() && loan.getItem().getId().equals(itemId)) {
+                return loan;
+            }
+        }
+        return null;
+    }
+}
