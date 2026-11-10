@@ -1,0 +1,18 @@
+# java-project — Sistem Perpustakaan Sederhana
+
+Proyek Java kecil untuk menguji sistem visualisasi graf heterogen (PG, CLG, CG, CFG)
+beserta fitur pembanding versi. Riwayat commit sengaja dibuat bertahap supaya setiap
+versi memperlihatkan perubahan pada tingkat yang berbeda.
+
+## Menjalankan
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out library.app.LibraryApp
+```
+
+## Riwayat versi
+
+| Versi | Perubahan utama |
+|---|---|
+| v1 | Katalog awal: `Item` (abstrak), `Book`, `Member`, `Repository<T>`, `ItemRepository`, `MemberRepository`, `CatalogService`, `LibraryApp` |
